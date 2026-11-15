@@ -40,9 +40,9 @@ Jeg deler det i to, så du kan tage stilling:
 ## 1. Top 5: det jeg ville lave først
 
 1. **Backup, der faktisk sker, og beskyttelse mod Safari-fanen** (kritisk, S)
-   - Alt ligger kun i `localStorage` på én telefon. Data forsvinder, hvis appen fjernes fra hjemmeskærmen, ved telefonskift, og muligvis når telefonen mangler plads.
+   - Alt ligger kun i `localStorage` på én telefon [kode]. Data forsvinder, hvis appen fjernes fra hjemmeskærmen, ved telefonskift, og muligvis når telefonen mangler plads [antaget, kendt iOS-adfærd].
    - I dag minder appen kun om backup med en lille prik på "Indstillinger" efter 14 dage. Den er let at overse.
-   - Hvis appen åbnes i en almindelig Safari-fane, har den et helt andet, tomt lager, og den slettes efter 7 dage uden brug.
+   - Hvis appen åbnes i en almindelig Safari-fane, har den et helt andet, tomt lager [antaget], og Safari-lageret slettes efter 7 dages Safari-brug uden besøg (WebKit).
    - Ændring:
      - En stille linje på forsiden, når backuppen er over 14 dage gammel. Ét tryk åbner delemenuen direkte.
      - En tydelig besked, når appen ikke er åbnet fra hjemmeskærmen.
@@ -51,16 +51,16 @@ Jeg deler det i to, så du kan tage stilling:
    - Følgerne: klokker, alarmen ved 25 minutter og notifikationerne er slået fra uden at Thea ser det. Efter en time gemmes amningen automatisk med en varighed på cirka 1 sekund [kode].
    - Ændring: ignorér tryk de første 1–2 sekunder efter en start.
 3. **Et tryk under introen bliver slugt** (høj, S) [kørt]
-   - Ved kold start dækker introen brystet i cirka 2,6 sekunder. Et tryk springer kun introen over og registrerer ikke amningen. Thea skal trykke igen eller vente.
+   - Ved kold start sluger introen tryk i cirka 1,7 sekunder, ved genåbning cirka 0,4 sekunder [kørt: et tryk efter 0,4 s blev slugt, et efter 1,97 s blev registreret]. Et tryk i det vindue springer kun introen over og registrerer ikke amningen. Thea skal trykke igen.
    - Ændring: et tryk på det sted, hvor brystet lander, starter amningen og afslutter introen. Introen beholdes, men koster ingen tid.
 4. **Service workeren venter på netværket uden tidsgrænse** (høj, S) [kode]
    - Ved hver åbning spørger den serveren først. Med dårligt mobilnet om natten kan opstarten hænge i flere sekunder, før den falder tilbage til den gemte version.
    - Uden net virker det fint, så længe telefonen hurtigt opdager, at der ikke er forbindelse [kørt med stoppet server].
-   - Ændring: vis den gemte version med det samme og hent opdateringen i baggrunden. Alternativt en tidsgrænse på cirka 1 sekund.
+   - Ændring: en tidsgrænse på cirka 1,5 sekunder, hvorefter den gemte version bruges. Det holder HTML og JS som et matchende sæt og ændrer ikke, hvordan opdateringer slår igennem (se trin 3).
 5. **Nat: følg også iPhonens mørke tilstand, og tjek iOS' egen opstartsskærm** (middel, S)
    - "Automatisk" betyder i dag kun kl. 22–06 [kode]. Hvis Thea har mørk tilstand slået til, eller ammer kl. 21.30 i mørke, får hun den lyse skærm.
-   - iOS' egen opstartsskærm og statuslinjen kan blinke lyst om natten [antaget, se afsnit 7].
-   - Ændring: "Automatisk" = mørk tilstand på iPhonen **eller** kl. 22–06.
+   - **Fejl:** om natten står `theme-color` stadig på den lyse `#F7F2EC` ved kold start [kørt]. Head-scriptet sætter nattema først, og derefter springer `applyTheme()` opdateringen af farven over, fordi temaet allerede ser rigtigt ud. iOS bruger den farve omkring statuslinjen. iOS' egen opstartsskærm kan desuden blinke lyst [antaget, se afsnit 7].
+   - Ændring: ret `theme-color` om natten, og lad "Automatisk" betyde mørk tilstand på iPhonen **eller** kl. 22–06.
 
 **Gør nu, uden kode:** gem `push/.vapid.json` et sikkert sted, fx i din adgangskode-manager.
 - Filen er udelukket fra git, og den eneste kopi ligger i den mappe, Claude-appen lavede til denne session. Den mappe slettes sammen med sessionen.
@@ -77,25 +77,26 @@ Alvorlighed: kritisk / høj / middel / lav. Indsats: S (under en time) / M (et p
 
 | # | Fund | Alv. | Indsats | Ændring |
 |---|---|---|---|---|
-| D1 | Al historik ligger kun i `localStorage` på telefonen. Den slettes, hvis appen fjernes fra hjemmeskærmen [kode]. Om den kommer med i en iCloud-sikkerhedskopi ved telefonskift, er uvist [antaget, skal ikke tages for givet]. | kritisk | – | Backup er eneste sikring, så se D2. |
+| D1 | Al historik ligger kun i `localStorage` på telefonen [kode]. Den slettes, hvis appen fjernes fra hjemmeskærmen [antaget, kendt iOS-adfærd, som appens egen advarsel også siger]. Om den kommer med i en iCloud-sikkerhedskopi ved telefonskift, er uvist [antaget, skal ikke tages for givet]. | kritisk | – | Backup er eneste sikring, så se D2. |
 | D2 | Backup-påmindelsen er en 6 px prik på "Indstillinger" efter 14 dage og 20 amninger [kode/kørt]. | kritisk | S | Stille linje på forsiden ("Gem en backup · 23 dage siden"). Ét tryk åbner delemenuen, så filen kan gemmes i Filer eller sendes til dig. Vises ikke under en amning. |
-| D3 | Åbnes adressen i Safari i stedet for fra hjemmeskærmen, er der et andet, tomt lager. ITP sletter det efter 7 dages Safari-brug uden besøg. Hjemmeskærms-apps har "deres egen tæller", og Apple ville kalde sletning der "en alvorlig fejl" (WebKit, *Full Third-Party Cookie Blocking and More*, 2020). Appen advarer ikke, når den kører i en fane [kode]. | høj | S | Lille fast linje i fanetilstand: "Åbn Ammetid fra hjemmeskærmen. Her i Safari gemmes historikken ikke sikkert." |
+| D3 | Åbnes adressen i Safari i stedet for fra hjemmeskærmen, er der et andet, tomt lager [antaget]. ITP sletter det efter 7 dages Safari-brug uden besøg. Hjemmeskærms-apps har "deres egen tæller", og Apple ville kalde sletning der "en alvorlig fejl" (WebKit, *Full Third-Party Cookie Blocking and More*, 2020). Appen advarer ikke, når den kører i en fane [kode]. | høj | S | Lille fast linje i fanetilstand: "Åbn Ammetid fra hjemmeskærmen. Her i Safari gemmes historikken ikke sikkert." |
 | D4 | `navigator.storage.persist()` kaldes [kode]. WebKit giver det "ud fra et skøn, fx om siden er åbnet som hjemmeskærms-app" (WebKit, *Updates to Storage Policy*, 2023), men uden garanti. Ved pladsmangel kan data uden persist ryddes. | middel | S | Vis resultatet i Indstillinger ("Beskyttet mod oprydning: ja/nej"), så det kan tjekkes på Theas telefon. |
 | D5 | Dobbelttryk: start, og derefter pause med det samme [kørt]. Se Top 5 nr. 2. | høj | S | Ignorér tryk 1,5 s efter start. |
-| D6 | Fejltryk opdaget efter 6 sekunder: fortryd er væk. Sletning kræver cirka 5 tryk: hold for at stoppe, Historik, dag, amning, "Slet" to gange [kørt]. | middel | S | Lad "Fortryd" blive stående, til amningen er 30 sekunder gammel. Det er sjældent et fejltryk derefter. |
+| D6 | Fejltryk opdaget efter 6 sekunder: fortryd er væk. Sletning kræver 5 handlinger: hold for at stoppe, Historik, amningen, "Slet", "Slet" igen. Dagen i dag er åben på forhånd [kørt]. | middel | S | Lad "Fortryd" blive stående, til amningen er 30 sekunder gammel. Det er sjældent et fejltryk derefter. |
 | D7 | Døgnskift midt i en amning: kl. 00.05 med en amning startet 23.55 viser forsiden **"0 af 8"**, mens timeren kører [kørt]. Amningen tæller på startdagen, korrekt men forvirrende. | lav | S | Lad det være, eller vis tallet for gårsdagen indtil amningen er stoppet. Jeg anbefaler at lade det være. |
 | D8 | "I dag" er kalenderdøgnet efter telefonens lokale tid. Sommer- og vintertid håndteres korrekt, fordi der bruges `setHours`/`setDate`, ikke 24-timers-plus [kode]. Men forsiden blander to døgnbegreber: tallet er siden midnat, mens "Seneste døgn" med prikker og samlet tid er rullende 24 timer [kørt: 7 i dag mod 8 prikker]. | lav | S | Behold kalenderdøgnet til tallet, som briefen siger. Omdøb evt. "Seneste døgn" til "Seneste 24 timer". |
 | D9 | `store.set` sluger skrivefejl uden besked [kode]. Det sker praktisk talt aldrig, for data fylder få kB. | lav | S | Vis "Kunne ikke gemme" én gang, hvis det sker. |
 | D10 | Den private push-nøgle findes kun i sessionsmappen (se Top 5, "Gør nu"). | høj | – | Gem den. |
+| D12 | Notifikationer er slået fra som standard. Med låst telefon og notifikationer slået fra kommer der **ingen** alarm ved 25 minutter. Skærmen holdes tændt under en amning, men låser Thea selv telefonen, ringer alarmen først, når appen åbnes igen [kode]. | høj | – | Sørg for, at notifikationer er slået til på Theas telefon. Det er en indstilling, ikke en kodeændring. |
 | D11 | Glemt amning: automatisk stop efter 90 minutter, derefter "Amningen kl. 20.14 blev ikke stoppet · Ret den" [kørt]. Glemt pause: stop efter 60 minutter [kode]. | ok | – | Godt løst. |
 
 ### 2.2 Natbrug og én hånd
 
 | # | Fund | Alv. | Indsats | Ændring |
 |---|---|---|---|---|
-| N1 | Nattilstand sættes før første billede, så der er intet lyst blink fra selve siden [kode/kørt]. Men "Automatisk" følger kun klokken 22–06, ikke iPhonens mørke tilstand [kode]. | middel | S | Automatisk = mørk tilstand på iPhonen eller 22–06. |
-| N2 | iOS' egen opstartsskærm (før siden tegnes) og statuslinjen: manifestets baggrund er fast beige `#F7F2EC`, og statuslinjen står på `default` [kode]. Det kan give et lyst blink ved kold start om natten og en lys statuslinje [antaget]. | middel | S–M | Test først på telefonen. Mulige løsninger: statuslinje `black-translucent`, og evt. mørk opstartsskærm. |
-| N3 | Brystet er stort (257 px), midt på skærmen og inden for tommelfingerens rækkevidde [kørt]. Kontrasten på den grå tekst er 5,2:1 om natten, over WCAG AA [kørt]. | ok | – | – |
+| N1 | Nattilstand sættes før første billede, så der er intet lyst blink fra selve siden [kørt]. Men "Automatisk" følger kun klokken 22–06, ikke iPhonens mørke tilstand [kode]. | middel | S | Automatisk = mørk tilstand på iPhonen eller 22–06. |
+| N2 | `theme-color` står på lys `#F7F2EC` om natten ved kold start [kørt], fordi `applyTheme()` springer opdateringen over, når head-scriptet allerede har sat nattema. Desuden er manifestets baggrund fast beige, og statuslinjen står på `default` [kode]. Det kan give en lys kant øverst og et lyst blink ved opstart om natten [antaget]. | middel | S | Opdatér `theme-color` altid. Test derefter opstarten om natten på telefonen. |
+| N3 | Brystet er stort (257 px), midt på skærmen og inden for tommelfingerens rækkevidde [kørt]. Kontrasten på den grå tekst er 5,2:1 om natten og 4,7:1 om dagen, begge over WCAG AA [kørt]. | ok | – | – |
 | N4 | Små tekster om natten: dato 11 px, menu 11 px, tidsmærker 10 px [kørt]. Halvt vågne øjne. | lav | S | Hæv til 12–13 px. Hæv "Sidst ammet …" fra 13 til 15–16 px, for det er det vigtigste tal kl. 03 (se mockup). |
 | N5 | Sideknapperne er 37 px høje (anbefalet 44) og sidder øverst, langt fra tommelfingeren [kørt]. Normalt behøver Thea ikke røre dem, fordi appen foreslår siden. | lav | S | Hæv til 44 px. Flyt dem ikke. |
 | N6 | Haptik: tryk og milepæle giver vibration via iOS 18-tricket med en skjult kontakt [kode]. | ok | – | – |
@@ -114,8 +115,8 @@ Tryk og tid fra låst telefon til registreret amning:
 
 | | Nu | Efter forbedringer |
 |---|---|---|
-| Kold start | Face ID og stryg op, tryk på ikonet, intro ~2,6 s (eller et ekstra tryk), tryk på brystet: **2–3 tryk, ~5–6 s** | Face ID og stryg op, tryk på ikonet, tryk på brystet (også under introen): **2 tryk, ~2,5–3 s** |
-| Appen i baggrunden | Kort intro ~0,9 s, tryk: **2 tryk, ~3 s** | **2 tryk, ~2 s** |
+| Kold start | Face ID og stryg op, tryk på ikonet, vent ~1,7 s på introen (eller et slugt tryk), tryk på brystet: **2–3 tryk, ~4–5 s** | Face ID og stryg op, tryk på ikonet, tryk på brystet med det samme: **2 tryk, ~2,5–3 s** |
+| Appen i baggrunden | Kort intro ~0,4 s, tryk: **2 tryk, ~2,5 s** | **2 tryk, ~2 s** |
 
 Tiderne er estimater: iOS' egen opstart (~1 s) er antaget, introens varighed er målt i koden. Hurtigere end det kan en hjemmeskærms-app ikke blive. Der findes ingen widget eller knap på låseskærmen til en PWA (se afsnit 4).
 
@@ -130,7 +131,7 @@ Tiderne er estimater: iOS' egen opstart (~1 s) er antaget, introens varighed er 
 | U5 | Nat / brystet | Skærmens lyseste flade (luminans 0,30). Du har selv dæmpet det to gange, så jeg rører det ikke | – |
 | U6 | Fejring | Fin og varm tekst, konfetti om natten er lidt meget | Kun tekst om natten |
 | U7 | Typografi | Cormorant til tal og overskrifter og Inter til tekst holder hele vejen igennem. Beige og rosa holder | Behold |
-| U8 | Ikon og intro | Ikonet er det flade bryst, og introen bygger det op. Smukt, men introen må ikke koste tid (H1) | Behold, men lad brystet kunne trykkes med det samme |
+| U8 | Ikon og intro | Ikonet (set: rosa bryst med dråbe på beige, 180 px) passer til stilen. Introen bygger det op, smukt, men den må ikke koste tid (H1) | Behold begge. Lad brystet kunne trykkes med det samme |
 
 Mockup af forsiden i lys og mørk tilstand med U1–U4: [`mockups/forside.html`](mockups/forside.html).
 
@@ -152,6 +153,7 @@ Det meste fra listen **findes allerede**. Det ærlige svar er derfor mest "behol
 **Gør det**
 - **Tid siden sidste amning, tydeligere.** Findes, men er for lille (U2). Kun en CSS-ændring.
 - **Fortryd sidste tryk, i længere tid.** Findes i 6 sekunder. 30 sekunder løser de reelle fejltryk (D6).
+- **Hvilket bryst sidst.** Findes allerede: "Sidst ammet … · venstre" og sideforslaget med 1/2 og 2/2. Intet at bygge.
 
 **Måske senere**
 - **Simplere historik.** Den har nu 4 nøgletal, graf, udviklingstekst og dagsliste. Kl. 03 bruges kun "hvornår var sidst". Overvej at fjerne udviklingsteksten og 2 af nøgletallene.
@@ -168,7 +170,7 @@ Det meste fra listen **findes allerede**. Det ærlige svar er derfor mest "behol
 ## 3. Det, der virker godt
 
 [kørt, medmindre andet står]
-- **Alarmen ved 25 minutter:** den vises og ringer, og den overlever genåbning midt i en amning. Milepæle, der allerede er passeret, springes over, så klokkerne ikke ringer alle på én gang.
+- **Alarmen ved 25 minutter:** skærmen "Er du vågen?" vises (selve lyden er ikke hørt i testen), og den overlever genåbning midt i en amning. Milepæle, der allerede er passeret, springes over, så klokkerne ikke ringer alle på én gang.
 - **Ingen intro under en amning.** Appen åbner direkte på timeren.
 - **Glemt stop og glemt pause** håndteres og markeres til retning.
 - **Nattilstanden** har god kontrast og intet lyst blink fra selve siden.
@@ -196,10 +198,10 @@ Hvert trin er selvstændigt, testes i mobilvisning i lys og mørk tilstand og co
 |---|---|---|---|
 | 1 | Dobbelttryk-spærring efter start | D5 | S |
 | 2 | Tryk under introen starter amningen | H1 | S |
-| 3 | Service worker: vis gemt version straks, opdatér i baggrunden | H2 | S |
+| 3 | Service worker: tidsgrænse på ~1,5 s, derefter gemt version. Ikke cache-først, for HTML og JS skal holdes som et matchende sæt, og cache-først ville forsinke hver opdatering med én åbning | H2 | S |
 | 4 | Backup-linje på forsiden og advarsel i Safari-fane | D2, D3 | S |
 | 5 | Vis "beskyttet mod oprydning" i Indstillinger | D4 | S |
-| 6 | "Automatisk" følger også iPhonens mørke tilstand | N1 | S |
+| 6 | Ret `theme-color` om natten, og lad "Automatisk" følge iPhonens mørke tilstand | N1, N2 | S |
 | 7 | "Fortryd" i 30 sekunder efter start | D6 | S |
 | 8 | Læsbarhed: "Sidst ammet" større, natteksten 12–13 px, sideknapper 44 px, "Seneste 24 timer" | U2, U3, N4, N5 | S |
 | 9 | Fejring uden konfetti om natten | N7 | S |
@@ -226,7 +228,10 @@ Mobilvisning 390×844 og 375×667, lys og nat:
 - Døgnskift med falsk ur, kl. 00.05 og en amning startet 23.55
 - Offline med serveren stoppet
 - Fejring ved den 8. om natten på en lille skærm
-- Kontrastmåling og målinger af trykflader
+- Kontrastmåling i begge temaer og målinger af trykflader
+- Slettevejen for et fejltryk
+- `theme-color` ved kold start om natten
+- Tryk 0,4 s og 1,97 s inde i introen
 
 Alt er kørt med testdata i en lokal browser og rører ikke Theas telefon.
 
@@ -236,3 +241,4 @@ Alt er kørt med testdata i en lokal browser og rører ikke Theas telefon.
 2. **Beskyttet lager:** vises efter trin 5 i Indstillinger. Står der "nej", er backup endnu vigtigere. (D4)
 3. **Skærmen slukker ikke under en amning** (wake lock, iOS 16.4+). (kode findes, ikke set på telefon)
 4. **Spotify fortsætter**, når Ammetid åbnes (rettelsen fra 8. nov.).
+5. **Notifikationer er slået til**, og prøven kommer frem på låst skærm (D12).
