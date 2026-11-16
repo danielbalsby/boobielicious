@@ -106,7 +106,7 @@
 
   header { text-align: center; }
   .date {
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: .18em;
     text-transform: uppercase;
     color: var(--muted);
@@ -409,10 +409,10 @@
     position: absolute;
     top: calc(100% + 26px); left: -56px; right: -56px;
     text-align: center;
-    font-size: 13px;
+    font-size: 15px;
     line-height: 1.4;
     color: var(--muted);
-    letter-spacing: .02em;
+    letter-spacing: .01em;
     transition: opacity .4s ease;
   }
   .last b { font-weight: 500; color: var(--ink); }
@@ -490,7 +490,7 @@
   }
   .dayline .p.live { animation: breathe 2.4s ease-in-out infinite; }
   .dayline .mid { position: absolute; top: 50%; width: 1px; height: 9px; margin: -4.5px 0 0 -.5px; background: var(--sand-deep); }
-  .dayline-lbl { position: relative; height: 12px; margin: 6px 4px 0; font-size: 10px; color: var(--muted); letter-spacing: .04em; opacity: .8; }
+  .dayline-lbl { position: relative; height: 12px; margin: 6px 4px 0; font-size: 11px; color: var(--muted); letter-spacing: .04em; opacity: .8; }
   .dayline-lbl span { position: absolute; top: 0; transform: translateX(-50%); }
   .dayline-lbl #marks { position: static; transform: none; }
   .dayline-lbl .now-lbl { right: 0; transform: none; }
@@ -507,7 +507,7 @@
     position: relative; flex: 1;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
     min-height: 52px; padding: 8px 0 2px;
-    font-size: 11px; letter-spacing: .05em; color: var(--muted);
+    font-size: 12px; letter-spacing: .05em; color: var(--muted);
     transition: color .25s ease;
   }
   .nav button:active { color: var(--ink); }
@@ -705,6 +705,9 @@
     .timer { top: calc(100% + 20px); }
     .timer .clock { font-size: 28px; }
     .nav { margin-top: 8px; }
+    .last { top: calc(100% + 16px); left: -84px; right: -84px; font-size: 13px; }
+    .last .backup { margin-top: 4px; }
+    .tabwarn { margin-bottom: 6px; padding: 6px 12px; }
   }
   /* Opstart: brystet folder sig ud, ordet skrives frem, og brystet glider på plads.
      Alle trin overlapper og bruger samme bløde kurve, så det føles som én bevægelse. */
@@ -807,8 +810,8 @@
   </main>
 
   <footer>
-    <button class="day" id="dayBtn" aria-label="Seneste døgn. Åbn historik">
-      <div class="strip-head"><span>Seneste døgn</span><span id="total"></span></div>
+    <button class="day" id="dayBtn" aria-label="Seneste 24 timer. Åbn historik">
+      <div class="strip-head"><span>Seneste 24 timer</span><span id="total"></span></div>
       <div class="dayline" id="strip"></div>
       <div class="dayline-lbl" aria-hidden="true"><span id="marks"></span><span class="now-lbl">nu</span></div>
     </button>
