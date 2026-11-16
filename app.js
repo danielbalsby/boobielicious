@@ -582,25 +582,6 @@
   // ---------- Historik ----------
   let logDays = 7;
 
-  // Én sætning om udviklingen: seneste 7 hele døgn mod de 7 før. Kun når begge uger har nok data,
-  // og kun forskelle, der er til at mærke. Neutrale ord, ingen vurdering af om det er godt eller skidt.
-  function trendText(all) {
-    const week = from => {
-      const days = [];
-      for (let i = from; i < from + 7; i++) { const s = dayStartOf(midnight() - (i - 1) * 864e5 - 1); if (inDay(s, all).length) days.push(s); }
-      if (days.length < 5) return null;
-      return { n: days.reduce((a, s) => a + inDay(s, all).length, 0) / days.length, ms: days.reduce((a, s) => a + dayTotal(s), 0) / days.length };
-    };
-    const now = week(1), before = week(8);
-    if (!now || !before) return '';
-    const dm = Math.round((now.ms - before.ms) / 60000), dn = Math.round(now.n - before.n);
-    const parts = [];
-    if (Math.abs(dm) >= 10) parts.push(`${fmtSpan(Math.abs(dm) * 60000)} ${dm < 0 ? 'mindre' : 'mere'} ammetid`);
-    if (Math.abs(dn) >= 1) parts.push(`${Math.abs(dn) === 1 ? 'én' : Math.abs(dn)} ${Math.abs(dn) === 1 ? 'amning' : 'amninger'} ${dn < 0 ? 'færre' : 'flere'}`);
-    if (!parts.length) return 'Den seneste uge ligner ugen før.';
-    return `Den seneste uge: ${parts.join(' og ')} pr. døgn end ugen før.`;
-  }
-
   // Graf: samlet ammetid pr. døgn, ældste til venstre. Tryk på en dag for at se tallet.
   // Dage før den første registrerede amning udelades, så kurven ikke starter med tomme døgn.
   let chartPick = null;
@@ -678,7 +659,6 @@
       : '';
     if (fresh) chartPick = null;
     renderChart(starts, all, avgTotal, ht);
-    $('trend').textContent = trendText(all);
 
     const open = fresh ? new Set([String(midnight())]) : new Set([...els.days.querySelectorAll('li.open')].map(li => li.dataset.start));
     els.days.innerHTML = '';
