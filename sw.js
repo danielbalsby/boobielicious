@@ -35,11 +35,24 @@ self.addEventListener('fetch', e => {
 
   // App-skal: netværk først (så opdateringer slår igennem), cache som offline-fallback
   // no-cache: spørg altid serveren, om der er en nyere version (undgår gammel HTML med ny JS)
-  e.respondWith(
-    fetch(req, { cache: 'no-cache' })
-      .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
-  );
+  const net = fetch(req, { cache: 'no-cache' })
+    .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; });
+  const cached = () => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'));
+
+  // Selve siden venter højst 1,5 s på et langsomt net; ellers åbner den gemte udgave med det samme.
+  // Den gemte side beder om sine egne ?v=-filer, som også er gemt, så HTML og JS altid passer sammen.
+  // Det nye svar gemmes stadig i baggrunden og bruges ved næste åbning.
+  if (req.mode === 'navigate') {
+    const slow = new Promise(r => setTimeout(r, 1500));
+    e.respondWith(
+      Promise.race([net, slow])
+        .then(res => res || caches.match(req, { ignoreSearch: true }).then(r => r || net))
+        .catch(cached)
+    );
+    e.waitUntil(net.catch(() => {}));
+    return;
+  }
+  e.respondWith(net.catch(cached));
 });
 
 // ---------- Notifikationer (fra push/worker.js) ----------
