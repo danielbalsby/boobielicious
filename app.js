@@ -465,7 +465,9 @@
     return f;
   }
 
-  // Fortryd vises kort efter et start eller stop. Ellers rettes og slettes amninger i Historik.
+  // Fortryd vises efter et start (30 s, så et fejltryk kan nås med en baby i armen) og kort efter et stop.
+  // Ellers rettes og slettes amninger i Historik.
+  const UNDO_START_MS = 30000;
   // Efter et start slettes amningen igen; efter et stop fortsætter den, som om den aldrig var stoppet.
   let toastTimer = null, toastFeed = null, toastResume = null;
   function toast(text, t, ms, resume = null, earlier = false) {
@@ -506,7 +508,7 @@
     store.set(K.active, a);
     if (settings().push && !a.paused) pushCall('/schedule', { start: Date.now() - elapsed(a), label: pushLabel() });
     haptic([15]);
-    toast(`Startet kl. ${fmtTime(t)}`, t, 6000, null, true);
+    toast(`Startet kl. ${fmtTime(t)}`, t, UNDO_START_MS, null, true);
     tick(); render();
   });
   function stopWithUndo() {
@@ -588,7 +590,7 @@
     unlockAudio();
     haptic([30]);
     startFeed();
-    toast('Amning startet', active().start, 6000, null, true);
+    toast('Amning startet', active().start, UNDO_START_MS, null, true);
   }
   els.press.addEventListener('click', () => {
     if (held) { held = false; return; }
