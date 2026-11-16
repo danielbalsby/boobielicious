@@ -355,17 +355,6 @@
   .status { min-height: 18px; margin-top: 10px; font-size: 12px; color: var(--ink); }
   .warn { margin-top: 12px; padding: 12px 14px; border-left: 2px solid var(--accent); background: color-mix(in srgb, var(--skin) 40%, transparent); font-size: 12px; line-height: 1.55; color: var(--ink); }
   .fine { margin-top: 36px; font-size: 11px; color: var(--muted); text-align: center; }
-  .raad-lead { margin-top: 18px; font-size: 14px; line-height: 1.55; color: var(--muted); }
-  .raad-group { margin-top: 34px; }
-  .raad-group h3 { font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .raad-group article { margin-top: 14px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sand-deep) 60%, transparent); }
-  .raad-group article.call { margin-top: 18px; padding: 14px 0 2px 14px; border-top: 0; border-left: 2px solid var(--accent); }
-  .raad-now { margin: 24px -12px 0; padding: 16px 16px 18px; border-radius: 18px; background: var(--sand); }
-  .raad-now .k { font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-  .raad-now h4 { margin-top: 8px; }
-  .raad-group h4, .raad-now h4 { font-family: var(--serif); font-weight: 400; font-style: italic; font-size: 28px; line-height: 1.1; }
-  .raad-group p, .raad-now p { margin-top: 8px; font-size: 14px; line-height: 1.55; }
-  .raad-group .src, .raad-now .src { margin-top: 8px; font-size: 11px; line-height: 1.45; color: var(--muted); }
 
   /* Sikkerhedsalarm: fylder skærmen og skal slukkes aktivt */
   .wake {
@@ -502,7 +491,7 @@
   :root[data-theme="night"] .timing .day { opacity: .3; }
   :root[data-theme="night"] .timing footer.toasting .day { opacity: .12; }
 
-  /* Bundbjælke: tre faste steder, samme rækkefølge hver gang */
+  /* Bundbjælke: to faste steder, samme rækkefølge hver gang */
   .nav { display: flex; margin: 14px -8px 0; }
   .nav button {
     position: relative; flex: 1;
@@ -817,10 +806,6 @@
       <div class="dayline-lbl" aria-hidden="true"><span id="marks"></span><span class="now-lbl">nu</span></div>
     </button>
     <nav class="nav" aria-label="Menu">
-      <button id="adviceBtn">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.2c2.9-1.1 5.7-.9 8.5.9 2.8-1.8 5.6-2 8.5-.9v11.6c-2.9-1.1-5.7-.9-8.5.9-2.8-1.8-5.6-2-8.5-.9z"/><path d="M12 7.1v11.6"/></svg>
-        Råd
-      </button>
       <button id="logBtn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19.5v-6M12 19.5V5M18 19.5v-9.5"/></svg>
         Historik
@@ -854,15 +839,6 @@
       <div class="axis" aria-hidden="true"><span style="left:0">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24</span></div>
       <ol class="days" id="days"></ol>
     </div>
-  </div>
-</section>
-
-<section class="sheet" id="adviceSheet" aria-label="Råd" aria-hidden="true">
-  <div class="sheet-in">
-    <div class="sheet-head"><h2 tabindex="-1">Råd</h2><button class="close" id="closeAdvice">Luk</button></div>
-    <p class="raad-lead">Korte råd fra de danske anbefalinger. De erstatter ikke jeres sundhedsplejerske eller læge.</p>
-    <div id="adviceList"></div>
-    <p class="fine">Sundhedsstyrelsen: Sunde børn, og Amning – en håndbog for sundhedspersonale (2023). D-vitamin og alkohol: Sundhedsstyrelsen og Fødevarestyrelsen.</p>
   </div>
 </section>
 
