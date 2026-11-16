@@ -1044,7 +1044,9 @@
     els.celText.textContent = `${WORDS[goal] || goal} i dag.`;
     const styles = getComputedStyle(document.documentElement);
     const colors = ['--areola', '--skin', '--side-r', '--sand-deep'].map(v => styles.getPropertyValue(v).trim());
-    const pieces = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 34;
+    // Om natten kun teksten: ingen konfetti, der fylder skærmen, mens barnet falder til ro
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.theme === 'night';
+    const pieces = calm ? 0 : 34;
     for (let i = 0; i < pieces; i++) {
       const p = document.createElement('span');
       p.className = 'p ' + (Math.random() < .55 ? 'leaf' : 'dot');
