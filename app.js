@@ -30,7 +30,7 @@
   const els = {
     date: $('date'), n: $('n'), dots: $('dots'), sides: $('sides'), press: $('press'),
     clock: $('clock'), sub: $('sub'), arc: $('arc'), ticks: $('ticks'),
-    strip: $('strip'), marks: $('marks'), total: $('total'), since: $('since'), nudge: $('nudge'),
+    strip: $('strip'), marks: $('marks'), total: $('total'), since: $('since'),
     sheet: $('sheet'), seg: $('seg'), stats: $('stats'), days: $('days'),
     settings: $('settings'), editor: $('editor'), wake: $('wake'), cel: $('celebrate'), msg: $('message'), celText: $('celText')
   };
@@ -154,7 +154,7 @@
     drawDayline();
     renderTotal();
     renderSince();
-    els.nudge.hidden = !needsBackup();
+    $('tabWarn').hidden = standalone();
     if (els.sheet.classList.contains('open')) renderLog();
   }
 
@@ -230,11 +230,19 @@
     if (isLive(last)) { els.since.textContent = ''; return; }
     const ago = Date.now() - last.t - durMs(last);
     const side = last.s ? ` · ${sideText(last.s)}` : '';
-    els.since.innerHTML = ago < 60000 ? `Sidst ammet <b>lige nu</b>${side}` : `Sidst ammet for <b>${fmtSpan(ago)}</b> siden${side}`;
+    els.since.innerHTML = (ago < 60000 ? `Sidst ammet <b>lige nu</b>${side}` : `Sidst ammet for <b>${fmtSpan(ago)}</b> siden${side}`) + backupLine();
+  }
+  // Historikken findes kun på telefonen: en stille påmindelse, der med ét tryk gemmer en backup
+  function backupLine() {
+    if (!needsBackup()) return '';
+    const last = store.get(K.backup, 0);
+    const text = last ? `Gem en backup · ${Math.round((Date.now() - last) / 864e5)} dage siden` : 'Gem en backup af historikken';
+    return `<br><button class="backup" data-backup>${text}</button>`;
   }
   els.since.addEventListener('click', e => {
     const b = e.target.closest('[data-fix]');
     if (b) openEditor({ feed: findFeed(+b.dataset.fix) });
+    if (e.target.closest('[data-backup]')) exportBackup().then(renderSince);
   });
 
   // ---------- Råd (Sundhedsstyrelsen) ----------
@@ -970,9 +978,10 @@
       : `Seneste backup: for ${Math.round((midnight() - dayStartOf(last)) / 864e5)} dage siden.`;
     $('backupInfo').textContent = `${n} amninger gemt på telefonen. ${when}`;
   }
-  function markBackup() { store.set(K.backup, Date.now()); renderBackupInfo(); els.nudge.hidden = true; backupStatus.textContent = 'Backup gemt.'; }
+  function markBackup() { store.set(K.backup, Date.now()); renderBackupInfo(); backupStatus.textContent = 'Backup gemt.'; }
 
-  $('exportBtn').addEventListener('click', async () => {
+  $('exportBtn').addEventListener('click', () => exportBackup());
+  async function exportBackup() {
     const data = { app: 'ammetid', version: 2, exported: new Date().toISOString(), feeds: feeds(), settings: store.get(K.settings, {}) };
     const name = `ammetid-backup-${dayKey()}.json`;
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -986,7 +995,7 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     markBackup();
-  });
+  }
 
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', async e => {

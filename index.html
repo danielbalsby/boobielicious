@@ -414,6 +414,13 @@
   .last button { color: var(--nipple); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; padding: 8px 2px; margin: -8px 0; }
   :root[data-theme="night"] .last button { color: var(--accent); }
   .timing .last { opacity: 0; pointer-events: none; }
+  .last .backup { display: inline-block; margin-top: 10px; color: var(--muted); text-decoration-color: var(--sand-deep); }
+  :root[data-theme="night"] .last .backup { color: var(--muted); }
+  /* Åbnet i en Safari-fane i stedet for fra hjemmeskærmen: et andet lager, som Safari kan rydde */
+  .tabwarn { width: 100%; max-width: 360px; margin: -8px auto 14px;
+    padding: 9px 14px; border-radius: 12px; text-align: center; font-size: 12px; line-height: 1.45;
+    background: color-mix(in srgb, var(--areola) 16%, var(--bg)); color: var(--ink); }
+  .tabwarn[hidden] { display: none; }
 
   footer { width: 100%; max-width: 360px; text-align: center; }
 
@@ -499,7 +506,6 @@
   }
   .nav button:active { color: var(--ink); }
   .nav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-  .nudge { position: absolute; top: 7px; left: calc(50% + 9px); width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
   /* Fortryd: vises kort efter start og stop i stedet for at stå fremme hele tiden */
   footer { position: relative; }
@@ -760,6 +766,7 @@
   <div class="sp-word"><span style="--i:0">A</span><span style="--i:1">m</span><span style="--i:2">m</span><span style="--i:3">e</span><span style="--i:4">t</span><span style="--i:5">i</span><span style="--i:6">d</span></div>
 </div>
 <div class="app">
+  <p class="tabwarn" id="tabWarn" hidden>Åbn Ammetid fra hjemmeskærmen. Her i Safari gemmes historikken ikke sikkert.</p>
   <header>
     <div class="date" id="date"></div>
     <div class="count" aria-live="polite"><span class="n" id="n">0</span><span class="of">af 8</span></div>
@@ -810,7 +817,7 @@
       </button>
       <button id="setBtn">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.5M16.5 8H20M4 16h3.5M11.5 16H20"/><circle cx="14.5" cy="8" r="2"/><circle cx="9.5" cy="16" r="2"/></svg>
-        Indstillinger<i class="nudge" id="nudge" hidden></i>
+        Indstillinger
       </button>
     </nav>
     <div class="toast" id="toast" role="status" aria-hidden="true"><span id="toastText"></span><button id="toastEarlier" class="soft" aria-label="Startede 5 minutter tidligere" hidden>−5 min</button><button id="toastUndo">Fortryd</button></div>
