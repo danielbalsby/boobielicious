@@ -1,8 +1,12 @@
 // Ved hver udgivelse: hæv tallet tre steder, ellers kan en telefon få gammel HTML med ny JS
 //   1. VERSION her   2. sound.js?v=   3. app.js?v=   (de to sidste nederst i index.html)
 const VERSION = 'ammetid-v34';
-const SHELL = ['./', 'index.html', 'app.js', 'sound.js', 'manifest.json', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const V = VERSION.split('-v')[1];
+// Skriptene gemmes med samme ?v= som index.html beder om, så siden og dens JS altid hører sammen
+const SHELL = ['./', 'index.html', `app.js?v=${V}`, `sound.js?v=${V}`, 'manifest.json',
+  'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/cormorant-garamond.woff2', 'fonts/cormorant-garamond-italic.woff2', 'fonts/inter.woff2'];
+const PATIENCE = 1500;   // så længe venter appen på et langsomt net, før den bruger det gemte
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -16,33 +20,51 @@ self.addEventListener('activate', e => {
   );
 });
 
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const fresh = req => fetch(req, { cache: 'no-cache' });   // spørg altid serveren om en nyere version
+
+// En ny side gemmes kun sammen med de ?v=-skripter, den beder om. Ellers kunne en senere åbning
+// uden net få ny HTML med gamle skripter, og det får appen til at gå ned.
+async function keepPage(req, res) {
+  const html = await res.clone().text();
+  const scripts = [...html.matchAll(/src="([^"]+\?v=[^"]+)"/g)].map(m => new URL(m[1], req.url).href);
+  const c = await caches.open(VERSION);
+  await c.addAll(scripts);          // fejler hele vejen, hvis ét skript mangler, og så gemmes siden ikke
+  await c.put(req, res);
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
   if (url.origin !== location.origin) return;
 
-  // App-skal: netværk først (så opdateringer slår igennem), cache som offline-fallback
-  // no-cache: spørg altid serveren, om der er en nyere version (undgår gammel HTML med ny JS)
-  const net = fetch(req, { cache: 'no-cache' })
-    .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); } return res; });
-  const cached = () => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'));
-
-  // Selve siden venter højst 1,5 s på et langsomt net; ellers åbner den gemte udgave med det samme.
-  // Den gemte side beder om sine egne ?v=-filer, som også er gemt, så HTML og JS altid passer sammen.
-  // Det nye svar gemmes stadig i baggrunden og bruges ved næste åbning.
+  // Selve siden: højst 1,5 s på et langsomt net, ellers den gemte side med det samme.
+  // Det nye svar gemmes i baggrunden (med sine skripter) og bruges ved næste åbning.
   if (req.mode === 'navigate') {
-    const slow = new Promise(r => setTimeout(r, 1500));
+    const net = fresh(req);
+    e.waitUntil(net.then(res => res.ok && keepPage(req, res.clone())).catch(() => {}));
     e.respondWith(
-      Promise.race([net, slow])
+      Promise.race([net.catch(() => null), wait(PATIENCE)])
         .then(res => res || caches.match(req, { ignoreSearch: true }).then(r => r || net))
-        .catch(cached)
+        .catch(() => caches.match('index.html'))
     );
-    e.waitUntil(net.catch(() => {}));
     return;
   }
-  e.respondWith(net.catch(cached));
+
+  // Skripter, skrifter og ikoner: samme tidsgrænse. Et ?v=-skript må kun erstattes af præcis
+  // samme version fra cachen, aldrig af en anden, så HTML og JS altid passer sammen.
+  const versioned = url.searchParams.has('v');
+  const saved = () => caches.match(req, { ignoreSearch: !versioned });
+  const net = fresh(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+    return res;
+  });
+  e.respondWith(
+    Promise.race([net.catch(() => null), wait(PATIENCE)])
+      .then(res => res || saved().then(r => r || net))
+      .catch(saved)
+  );
 });
 
 // ---------- Notifikationer (fra push/worker.js) ----------
