@@ -1067,7 +1067,7 @@
   // ---------- Opstart ----------
   // Brystet bygges op, "Ammetid" skrives frem, og brystet glider ned på sin plads i appen.
   // Fuld udgave ved kold start, kort udgave (kun brystet) når appen hentes frem fra baggrunden.
-  // Et tryk springer over. Under en amning vises ingen intro – så er timeren det vigtige.
+  // Et tryk springer over, og et tryk på brystet starter samtidig en amning. Under en amning vises ingen intro – så er timeren det vigtige.
   const intro = (() => {
     const splash = $('splash'), mark = $('spMark'), root = document.documentElement;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1143,7 +1143,13 @@
       els.press.style.transition = '';
     }
 
-    splash.addEventListener('pointerdown', () => finish(true));
+    // Et tryk der, hvor brystet lander, starter amningen med det samme; introen må ikke koste tid
+    splash.addEventListener('pointerdown', e => {
+      const r = els.press.getBoundingClientRect();
+      const onBreast = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width / 2;
+      finish(true);
+      if (onBreast && !active()) startFromTap();
+    });
     return { reset, play, skip, get done() { return done; } };
   })();
 
