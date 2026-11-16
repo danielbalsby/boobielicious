@@ -221,20 +221,24 @@
     els.total.textContent = ms ? fmtTotal(ms) : '';
   }
 
+  // Linjen tegnes kun om, når teksten ændrer sig. Ellers erstattes knapperne hvert sekund,
+  // og et tryk på "Ret den" eller "Gem en backup" kan gå tabt.
+  let sinceHtml = null;
   function renderSince() {
+    const html = sinceText();
+    if (html !== sinceHtml) { sinceHtml = html; els.since.innerHTML = html; }
+  }
+  function sinceText() {
     const list = feeds();
-    if (!list.length) { els.since.textContent = 'Tryk på brystet, når I begynder'; return; }
+    if (!list.length) return 'Tryk på brystet, når I begynder';
     // Kun ét 1/2-tal på skærmen: sidevalget viser det for næste amning, så her står kun siden
     const last = list[list.length - 1];
     const loose = list.filter(f => f.u && f.t > Date.now() - 24 * 3600e3).pop();
-    if (loose) {
-      els.since.innerHTML = `Amningen kl. ${fmtTime(loose.t)} blev ikke stoppet · <button data-fix="${loose.t}">Ret den</button>`;
-      return;
-    }
-    if (isLive(last)) { els.since.textContent = ''; return; }
+    if (loose) return `Amningen kl. ${fmtTime(loose.t)} blev ikke stoppet · <button data-fix="${loose.t}">Ret den</button>`;
+    if (isLive(last)) return '';
     const ago = Date.now() - last.t - durMs(last);
     const side = last.s ? ` · ${sideText(last.s)}` : '';
-    els.since.innerHTML = (ago < 60000 ? `Sidst ammet <b>lige nu</b>${side}` : `Sidst ammet for <b>${fmtSpan(ago)}</b> siden${side}`) + backupLine();
+    return (ago < 60000 ? `Sidst ammet <b>lige nu</b>${side}` : `Sidst ammet for <b>${fmtSpan(ago)}</b> siden${side}`) + backupLine();
   }
   // Historikken findes kun på telefonen: en stille påmindelse, der med ét tryk gemmer en backup
   function backupLine() {
