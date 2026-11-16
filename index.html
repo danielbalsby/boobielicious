@@ -421,6 +421,7 @@
     padding: 9px 14px; border-radius: 12px; text-align: center; font-size: 12px; line-height: 1.45;
     background: color-mix(in srgb, var(--areola) 16%, var(--bg)); color: var(--ink); }
   .tabwarn[hidden] { display: none; }
+  .persist { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--muted); }
 
   footer { width: 100%; max-width: 360px; text-align: center; }
 
@@ -913,6 +914,7 @@
     <h3 class="set-h">Backup</h3>
     <div class="set">
       <p id="backupInfo"></p>
+      <p class="persist" id="persistInfo" hidden></p>
       <div class="warn">Historikken ligger kun på denne telefon. Fjern ikke appen fra hjemmeskærmen, for så slettes den. Gem en backup en gang imellem, fx i Filer eller iCloud Drive.</div>
       <div class="btns">
         <button class="ghost fill" id="exportBtn">Gem backup</button>

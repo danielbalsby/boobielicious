@@ -977,6 +977,14 @@
       : dayStartOf(last) === midnight() ? 'Seneste backup: i dag.'
       : `Seneste backup: for ${Math.round((midnight() - dayStartOf(last)) / 864e5)} dage siden.`;
     $('backupInfo').textContent = `${n} amninger gemt på telefonen. ${when}`;
+    // Har telefonen lovet ikke at rydde lageret ved pladsmangel? Kan ikke ses andre steder.
+    const info = $('persistInfo');
+    if (!navigator.storage || !navigator.storage.persisted) { info.hidden = true; return; }
+    navigator.storage.persisted().then(p => {
+      info.hidden = false;
+      info.textContent = p ? 'Telefonen rydder ikke historikken, selv hvis pladsen bliver trang.'
+        : 'Telefonen kan rydde historikken, hvis pladsen bliver trang. Så er backuppen den eneste kopi.';
+    }).catch(() => { info.hidden = true; });
   }
   function markBackup() { store.set(K.backup, Date.now()); renderBackupInfo(); backupStatus.textContent = 'Backup gemt.'; }
 
