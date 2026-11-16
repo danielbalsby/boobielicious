@@ -19,7 +19,7 @@
   const AUTO_STOP = 90 * 60e3;           // glemt timer stoppes efter 90 min
   const HOLD_MS = 650;                   // hold for at stoppe
   const PAUSE_MAX = 60 * 60e3;           // glemt pause: amningen afsluttes efter en time
-  const DEFAULTS = { goal: 8, theme: 'auto', shortcut: false, shortcutName: 'Amningstimer', push: false, loud: false };
+  const DEFAULTS = { goal: 8, theme: 'auto', push: false, loud: false };
   // Notifikationsserveren (push/worker.js) og dens offentlige nøgle
   const PUSH_URL = 'https://ammetid-push.danielbalsby.workers.dev';
   const PUSH_KEY = 'BLLXRK8O3ob25RvFKh-2cjdA7ox07j4LLsHcscajn8sDCdrN-BiD2itSNFayC3p_0NTGhk4xBk4I8Ug8Au0sRo4';
@@ -324,7 +324,6 @@
       setTimeout(celebrate, 600);
     }
     const st = settings();
-    if (st.shortcut) setTimeout(() => runShortcut(st.shortcutName), 450);
     if (st.push) pushCall('/schedule', { start: now, label: pushLabel() });
   }
 
@@ -580,11 +579,6 @@
     store.set(K.push, null);
   }
 
-  // ---------- iPhone-timer via Genveje ----------
-  function runShortcut(name) {
-    location.href = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name);
-  }
-
   // ---------- Historik ----------
   let logDays = 7;
 
@@ -838,15 +832,12 @@
   });
 
   // ---------- Indstillinger ----------
-  const goalVal = $('goalVal'), themeSeg = $('themeSeg'), scToggle = $('scToggle'), pushToggle = $('pushToggle'), pushStatus = $('pushStatus'), loudToggle = $('loudToggle');
+  const goalVal = $('goalVal'), themeSeg = $('themeSeg'), pushToggle = $('pushToggle'), pushStatus = $('pushStatus'), loudToggle = $('loudToggle');
   function renderSettings() {
     const st = settings();
     goalVal.textContent = st.goal || '–';
     $('goalHelp').textContent = st.goal ? 'Antal amninger pr. døgn' : 'Intet mål. Forsiden viser kun antallet';
     [...themeSeg.children].forEach(b => b.classList.toggle('on', b.dataset.v === st.theme));
-    scToggle.checked = !!st.shortcut;
-    // Genveje-timeren er en nødløsning fra før notifikationerne: kun for dem, der bruger den, eller hvis push ikke findes
-    if (st.shortcut || !pushSupported()) $('scSection').hidden = false;
     pushToggle.checked = !!st.push;
     loudToggle.checked = !!st.loud;
     $('pushTestRow').hidden = !st.push;
@@ -865,7 +856,6 @@
     setSetting('theme', b.dataset.v);
     renderSettings(); applyTheme();
   });
-  scToggle.addEventListener('change', () => setSetting('shortcut', scToggle.checked));
   setLoud(settings().loud);
   loudToggle.addEventListener('change', () => { setSetting('loud', loudToggle.checked); setLoud(loudToggle.checked); });
   pushToggle.addEventListener('change', async () => {
@@ -883,7 +873,6 @@
     pushStatus.textContent = 'Sender …';
     pushStatus.textContent = await pushCall('/test') ? 'Sendt. Den bør dukke op om et øjeblik.' : 'Kunne ikke sende. Tjek internetforbindelsen.';
   });
-  $('scTest').addEventListener('click', () => runShortcut(settings().shortcutName));
 
   // ---------- Backup ----------
   const backupStatus = $('backupStatus');
