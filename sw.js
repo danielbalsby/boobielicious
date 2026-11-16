@@ -1,4 +1,6 @@
-const VERSION = 'ammetid-v33';
+// Ved hver udgivelse: hæv tallet tre steder, ellers kan en telefon få gammel HTML med ny JS
+//   1. VERSION her   2. sound.js?v=   3. app.js?v=   (de to sidste nederst i index.html)
+const VERSION = 'ammetid-v34';
 const SHELL = ['./', 'index.html', 'app.js', 'sound.js', 'manifest.json', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'fonts/cormorant-garamond.woff2', 'fonts/cormorant-garamond-italic.woff2', 'fonts/inter.woff2'];
 
