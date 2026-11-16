@@ -125,17 +125,21 @@
   const sideText = s => !s ? '' : s.length === 1 ? SIDE[s] : `${SIDE[s[0]]} → ${SIDE[s[1]]}`;
 
   // ---------- Tema ----------
+  // Automatisk = iPhonens mørke tilstand eller kl. 22–06 (samme regel som i <head>)
   const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
   function applyTheme() {
     const st = settings().theme, h = new Date().getHours();
-    const night = st === 'night' || (st === 'auto' && (h >= 22 || h < 6));
-    const theme = night ? 'night' : 'day';
+    const night = st === 'night' || (st === 'auto' && (systemDark.matches || h >= 22 || h < 6));
+    const theme = night ? 'night' : 'day', color = night ? '#1E1917' : '#F7F2EC';
     if (document.documentElement.dataset.theme !== theme) {
       document.documentElement.dataset.theme = theme;
       document.documentElement.style.colorScheme = night ? 'dark' : 'light';
-      themeMeta.setAttribute('content', night ? '#1E1917' : '#F7F2EC');
     }
+    // Altid, også når <head> allerede har sat nattema, ellers forbliver statuslinjen lys om natten
+    if (themeMeta.getAttribute('content') !== color) themeMeta.setAttribute('content', color);
   }
+  systemDark.addEventListener('change', applyTheme);
 
   // ---------- Forside ----------
   let dotsFor = 0;

@@ -17,7 +17,11 @@
     var d = document.documentElement, live = false;
     try {
       var s = JSON.parse(localStorage.getItem('boobielicious.settings') || '{}'), t = s.theme || 'auto', h = new Date().getHours();
-      if (t === 'night' || (t === 'auto' && (h >= 22 || h < 6))) { d.dataset.theme = 'night'; d.style.colorScheme = 'dark'; }
+      var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      if (t === 'night' || (t === 'auto' && (dark || h >= 22 || h < 6))) {
+        d.dataset.theme = 'night'; d.style.colorScheme = 'dark';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1E1917');
+      }
       live = !!JSON.parse(localStorage.getItem('boobielicious.active') || 'null');
     } catch (e) {}
     if (!live) d.classList.add('intro');
@@ -868,8 +872,8 @@
         <div class="stepper" id="goalStep"><button data-step="-1" aria-label="Færre">−</button><output id="goalVal">8</output><button data-step="1" aria-label="Flere">+</button></div>
       </div>
       <div class="set-row col">
-        <div><b>Nattilstand</b><small>Dæmpede, varme farver, så skærmen ikke blænder om natten</small></div>
-        <div class="seg small" id="themeSeg"><button data-v="auto">Automatisk 22–06</button><button data-v="night">Altid</button><button data-v="day">Aldrig</button></div>
+        <div><b>Nattilstand</b><small>Dæmpede, varme farver, så skærmen ikke blænder om natten. Automatisk følger iPhonens mørke tilstand og er altid slået til kl. 22–06.</small></div>
+        <div class="seg small" id="themeSeg"><button data-v="auto">Automatisk</button><button data-v="night">Altid</button><button data-v="day">Aldrig</button></div>
       </div>
     </div>
 
