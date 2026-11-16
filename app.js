@@ -569,17 +569,21 @@
   });
   const cancelHold = () => { clearTimeout(holdTimer); els.press.classList.remove('holding'); };
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => els.press.addEventListener(ev, cancelHold));
-  els.press.addEventListener('click', () => {
-    if (held) { held = false; return; }
-    const a = active();
-    if (a) { if (a.paused) resumeFeed(); else pauseFeed(); return; }
-    const now = Date.now();
-    if (now - lastTap < 800) return;           // undgå utilsigtede dobbelttryk
-    lastTap = now;
+  // Et dobbelttryk må ikke starte en amning og straks sætte den på pause
+  const TAP_GUARD = 1500;
+  function startFromTap() {
+    lastTap = Date.now();
     unlockAudio();
     haptic([30]);
     startFeed();
     toast('Amning startet', active().start, 6000, null, true);
+  }
+  els.press.addEventListener('click', () => {
+    if (held) { held = false; return; }
+    if (Date.now() - lastTap < TAP_GUARD) return;
+    const a = active();
+    if (a) { if (a.paused) resumeFeed(); else pauseFeed(); return; }
+    startFromTap();
   });
 
   // ---------- Sikkerhedsalarm ----------
