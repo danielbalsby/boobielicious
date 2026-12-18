@@ -1,6 +1,6 @@
 // Ved hver udgivelse: hæv tallet tre steder, ellers kan en telefon få gammel HTML med ny JS
 //   1. VERSION her   2. sound.js?v=   3. app.js?v=   (de to sidste nederst i index.html)
-const VERSION = 'ammetid-v37';
+const VERSION = 'ammetid-v38';
 const V = VERSION.split('-v')[1];
 // Skriptene gemmes med samme ?v= som index.html beder om, så siden og dens JS altid hører sammen
 const SHELL = ['./', 'index.html', `app.js?v=${V}`, `sound.js?v=${V}`, 'manifest.json',
