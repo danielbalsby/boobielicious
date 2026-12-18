@@ -35,9 +35,16 @@
     settings: $('settings'), editor: $('editor'), wake: $('wake'), cel: $('celebrate'), msg: $('message'), celText: $('celText')
   };
 
+  // Kan telefonen ikke gemme (fuldt eller spærret lager), siges det højt i stedet for at data stille forsvinder
   const store = {
     get(k, fallback) { try { const v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    set(k, v) {
+      let ok = true;
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch { ok = false; }
+      const w = document.getElementById('saveWarn');
+      if (w && w.hidden !== ok) w.hidden = ok;
+      return ok;
+    }
   };
 
   // ---------- Tid ----------
@@ -85,7 +92,8 @@
   let cache = null;
   const valid = f => f && Number.isFinite(f.t);
   const feeds = () => cache || (cache = store.get(K.feeds, []).filter(valid).sort((a, b) => a.t - b.t));
-  function saveFeeds(list) { cache = list.filter(valid).sort((a, b) => a.t - b.t); store.set(K.feeds, cache); }
+  // Kunne listen ikke gemmes, glemmes den også i hukommelsen, så skærmen kun viser det, der faktisk er gemt
+  function saveFeeds(list) { cache = list.filter(valid).sort((a, b) => a.t - b.t); if (!store.set(K.feeds, cache)) cache = null; }
   const findFeed = t => feeds().find(f => f.t === t);
   const inDay = (start, list = feeds()) => { const end = nextDay(start); return list.filter(f => f.t >= start && f.t < end); };
 
@@ -515,7 +523,8 @@
     unlockAudio();
     haptic([30]);
     startFeed();
-    toast('Amning startet', active().start, UNDO_START_MS, null, true);
+    const a = active();                      // kan mangle, hvis telefonen ikke kunne gemme
+    if (a) toast('Amning startet', a.start, UNDO_START_MS, null, true);
   }
   els.press.addEventListener('click', () => {
     if (held) { held = false; return; }
@@ -955,6 +964,20 @@
     markBackup();
   }
 
+  // Indstillinger fra en backup udfylder kun det, der ikke allerede er sat på denne telefon.
+  // Notifikationer følger ikke med: de hører til den enkelte telefon og slås til på ny.
+  function restoreSettings(src) {
+    if (!src || typeof src !== 'object') return false;
+    const have = store.get(K.settings, {}), take = {};
+    const goal = Math.round(src.goal);
+    if (!('goal' in have) && Number.isFinite(goal) && goal >= 0 && goal <= 16) take.goal = goal;
+    if (!('theme' in have) && ['auto', 'night', 'day'].includes(src.theme)) take.theme = src.theme;
+    if (!('loud' in have) && typeof src.loud === 'boolean') take.loud = src.loud;
+    if (!have.nurseTel && typeof src.nurseTel === 'string') take.nurseTel = src.nurseTel.replace(/[^\d+ ]/g, '').slice(0, 20);
+    if (!Object.keys(take).length) return false;
+    store.set(K.settings, { ...have, ...take });
+    return true;
+  }
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', async e => {
     const file = e.target.files && e.target.files[0];
@@ -973,10 +996,12 @@
       }));
       const added = incoming.filter(f => !have.has(f.t));
       saveFeeds(feeds().concat(added));
-      backupStatus.textContent = added.length
+      const restored = restoreSettings(data.settings);
+      backupStatus.textContent = (added.length
         ? `${added.length} amninger hentet${incoming.length - added.length ? `, ${incoming.length - added.length} fandtes i forvejen` : ''}.`
-        : 'Alle amninger i filen fandtes i forvejen.';
-      renderBackupInfo(); render();
+        : 'Alle amninger i filen fandtes i forvejen.') + (restored ? ' Indstillingerne er også hentet.' : '');
+      setLoud(settings().loud); applyTheme();
+      renderSettings(); render();
     } catch {
       backupStatus.textContent = 'Filen kunne ikke læses som en Ammetid-backup.';
     }
