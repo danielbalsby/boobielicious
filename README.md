@@ -66,7 +66,7 @@ Test i lys og mørk tilstand og på en lille skærm (375 × 667):
 
 Den kører på https://ammetid-push.danielbalsby.workers.dev. Den gemmer kun push-adressen, starttidspunktet og fx "Venstre 1/2", og kun indtil amningen slutter.
 
-Den private nøgle (`push/.vapid.json`) er udelukket fra git. Der findes en kopi i `~/Documents/Ammetid/vapid-noegle.json`. Uden nøglen kan serveren ikke opdateres, uden at alle skal slå notifikationer til igen.
+Den private nøgle (`push/.vapid.json`) er udelukket fra git. Der findes en kopi i `~/Documents/Projekter/Ammetid/vapid-noegle.json`. Uden nøglen kan serveren ikke opdateres, uden at alle skal slå notifikationer til igen.
 
 Kommandoerne køres fra `push/`. Opdatér serveren:
 
