@@ -685,6 +685,41 @@
       els.days.appendChild(li);
     });
   }
+  // Del de seneste 7 dage som almindelig tekst, fx til sundhedsplejersken. Ingen server: delemenuen sender den.
+  function weekText() {
+    const all = feeds(), today = midnight(), days = [];
+    for (let s = today, i = 0; i < 7; i++, s = dayStartOf(s - 1)) days.push(s);
+    const full = days.slice(1).filter(s => inDay(s, all).length);
+    const avg = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0;
+    const starts = all.filter(f => f.t >= days[6]).map(f => f.t);
+    const gaps = starts.slice(1).map((t, i) => t - starts[i]).filter(g => g > 0 && g < 12 * 3600e3);
+    const num = n => n.toLocaleString('da-DK', { maximumFractionDigits: 1 });
+    const d = s => new Date(s).toLocaleDateString('da-DK', { day: 'numeric', month: 'short' });
+    const lines = [`Ammetid · ${d(days[6])}–${d(today)}`];
+    if (full.length) {
+      lines.push(`Gennemsnit pr. døgn (${full.length === 1 ? 'ét helt døgn' : `${full.length} hele døgn`}): ` +
+        `${num(avg(full.map(s => inDay(s, all).length)))} amninger · ${fmtTotal(avg(full.map(dayTotal))) || '0 min'} ammetid`);
+    }
+    if (gaps.length) lines.push(`Mellem amninger, fra start til start: ${fmtSpan(avg(gaps))}`);
+    lines.push('');
+    days.forEach(s => {
+      const n = inDay(s, all).length;
+      if (!n && s < dayStartOf(all.length ? all[0].t : today)) return;   // før den første registrerede amning
+      lines.push(`${dayLabel(s)}${s === today ? ' (indtil nu)' : ''}: ${n} ${n === 1 ? 'amning' : 'amninger'}${n ? ` · ${fmtTotal(dayTotal(s)) || '0 min'}` : ''}`);
+    });
+    return lines.join('\n');
+  }
+  $('shareWeek').addEventListener('click', async () => {
+    const text = weekText(), status = $('shareStatus');
+    status.textContent = '';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Ammetid', text }); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(text); status.textContent = 'Kopieret. Sæt den ind i en besked.'; }
+    catch { status.textContent = 'Kunne ikke dele. Prøv igen.'; }
+  });
+
   els.days.addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (chip) {
