@@ -122,7 +122,6 @@
   }
   let chosenSide = null;
   const currentSide = () => chosenSide || suggestedSide();
-  const sideText = s => !s ? '' : s.length === 1 ? SIDE[s] : `${SIDE[s[0]]} → ${SIDE[s[1]]}`;
 
   // ---------- Tema ----------
   // Automatisk = iPhonens mørke tilstand eller kl. 22–06 (samme regel som i <head>)
@@ -238,9 +237,8 @@
     if (isLive(last)) return '';
     // Tiden mellem amninger regnes fra start til start, som sundhedsplejersker gør
     const ago = Date.now() - last.t;
-    const side = last.s ? ` · ${sideText(last.s)}` : '';
-    const when = ago < 60000 ? '<b>lige nu</b>' : `<b>${fmtSpan(ago)}</b> siden`;
-    return `Sidst startet kl. ${fmtTime(last.t)} · ${when}${side}` + backupLine();
+    // Kort: siden står allerede i sidevalget ovenover
+    return (ago < 60000 ? 'Sidste amning påbegyndt <b>lige nu</b>' : `Sidste amning påbegyndt <b>${fmtSpan(ago)}</b> siden`) + backupLine();
   }
   // Historikken findes kun på telefonen: en stille påmindelse, der med ét tryk gemmer en backup
   function backupLine() {
