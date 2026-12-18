@@ -19,7 +19,7 @@
   const AUTO_STOP = 90 * 60e3;           // glemt timer stoppes efter 90 min
   const HOLD_MS = 650;                   // hold for at stoppe
   const PAUSE_MAX = 60 * 60e3;           // glemt pause: amningen afsluttes efter en time
-  const DEFAULTS = { goal: 8, theme: 'auto', push: false, loud: false };
+  const DEFAULTS = { goal: 8, theme: 'auto', push: false, loud: false, nurseTel: '' };
   // Notifikationsserveren (push/worker.js) og dens offentlige nøgle
   const PUSH_URL = 'https://ammetid-push.danielbalsby.workers.dev';
   const PUSH_KEY = 'BLLXRK8O3ob25RvFKh-2cjdA7ox07j4LLsHcscajn8sDCdrN-BiD2itSNFayC3p_0NTGhk4xBk4I8Ug8Au0sRo4';
@@ -861,6 +861,8 @@
     [...themeSeg.children].forEach(b => b.classList.toggle('on', b.dataset.v === st.theme));
     pushToggle.checked = !!st.push;
     loudToggle.checked = !!st.loud;
+    if (document.activeElement !== nurseTel) nurseTel.value = st.nurseTel;
+    renderNurse();
     $('pushTestRow').hidden = !st.push;
     renderBackupInfo();
   }
@@ -878,6 +880,17 @@
     renderSettings(); applyTheme();
   });
   setLoud(settings().loud);
+  // Sundhedsplejerskens nummer: kun cifre, mellemrum og +, så det altid giver et gyldigt tel:-link
+  const nurseTel = $('nurseTel');
+  function renderNurse() {
+    const n = settings().nurseTel.replace(/[^\d+]/g, '');
+    $('nurseCall').hidden = n.length < 8;
+    if (n.length >= 8) $('nurseCall').href = 'tel:' + n;
+  }
+  nurseTel.addEventListener('input', () => {
+    setSetting('nurseTel', nurseTel.value.replace(/[^\d+ ]/g, '').slice(0, 20));
+    renderNurse();
+  });
   loudToggle.addEventListener('change', () => { setSetting('loud', loudToggle.checked); setLoud(loudToggle.checked); });
   pushToggle.addEventListener('change', async () => {
     pushStatus.textContent = '';
