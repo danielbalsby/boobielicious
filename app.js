@@ -1137,6 +1137,19 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // En ny version tager over i baggrunden. Siden genindlæses så med det samme, hvis appen lige er
+    // åbnet (introen kører), ellers når den lægges væk – aldrig midt i en amning. Så slår en
+    // opdatering igennem ved første åbning i stedet for den anden.
+    let hadController = !!navigator.serviceWorker.controller, updated = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; }     // første installation, intet at skifte
+      updated = true;
+      if (!intro.done && !active()) location.reload();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { if (updated && !active()) location.reload(); return; }
+      navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    });
   }
   // Bed browseren om ikke at rydde historikken, når telefonen mangler plads
   if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
