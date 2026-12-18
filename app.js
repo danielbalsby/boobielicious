@@ -239,7 +239,8 @@
     // Tiden mellem amninger regnes fra start til start, som sundhedsplejersker gør
     const ago = Date.now() - last.t;
     const side = last.s ? ` · ${sideText(last.s)}` : '';
-    return (ago < 60000 ? `Sidste amning startede <b>lige nu</b>${side}` : `Sidste amning startede for <b>${fmtSpan(ago)}</b> siden${side}`) + backupLine();
+    const when = ago < 60000 ? '<b>lige nu</b>' : `<b>${fmtSpan(ago)}</b> siden`;
+    return `Sidst startet kl. ${fmtTime(last.t)} · ${when}${side}` + backupLine();
   }
   // Historikken findes kun på telefonen: en stille påmindelse, der med ét tryk gemmer en backup
   function backupLine() {
