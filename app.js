@@ -457,6 +457,9 @@
     resetSub(); tick(); render();
   });
 
+  // Uden en amning ændrer forsiden sig kun hvert minut; så tegnes den ikke om hvert sekund.
+  // Handlinger (start, stop, fortryd, ret) kalder selv render() og tegner med det samme.
+  let idleMinute = -1;
   function tick() {
     applyTheme();
     const a = active();
@@ -465,10 +468,14 @@
     els.press.setAttribute('aria-label', !a ? 'Start amning' : a.paused ? 'Fortsæt amningen. Hold for at stoppe' : 'Sæt amningen på pause. Hold for at stoppe');
     if (!a) {
       els.arc.style.strokeDasharray = '0 1';
+      const m = Math.floor(Date.now() / 60000);
+      if (m === idleMinute) return;
+      idleMinute = m;
       drawDayline();
       renderSince();
       return;
     }
+    idleMinute = -1;
     const ms = elapsed(a), min = ms / 60000;
     if (a.paused && Date.now() - a.paused > PAUSE_MAX) { stopFeed(); return; }   // varigheden er tiden før pausen
     if (ms > AUTO_STOP) { stopFeed({ unfinished: true }); return; }
