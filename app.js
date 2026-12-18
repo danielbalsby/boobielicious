@@ -863,6 +863,7 @@
     const st = settings();
     goalVal.textContent = st.goal || '–';
     $('goalHelp').textContent = st.goal ? 'Antal amninger pr. døgn' : 'Intet mål. Forsiden viser kun antallet';
+    $('goalSource').hidden = !st.goal;
     [...themeSeg.children].forEach(b => b.classList.toggle('on', b.dataset.v === st.theme));
     pushToggle.checked = !!st.push;
     loudToggle.checked = !!st.loud;
