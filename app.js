@@ -236,9 +236,10 @@
     const loose = list.filter(f => f.u && f.t > Date.now() - 24 * 3600e3).pop();
     if (loose) return `Amningen kl. ${fmtTime(loose.t)} blev ikke stoppet · <button data-fix="${loose.t}">Ret den</button>`;
     if (isLive(last)) return '';
-    const ago = Date.now() - last.t - durMs(last);
+    // Tiden mellem amninger regnes fra start til start, som sundhedsplejersker gør
+    const ago = Date.now() - last.t;
     const side = last.s ? ` · ${sideText(last.s)}` : '';
-    return (ago < 60000 ? `Sidst ammet <b>lige nu</b>${side}` : `Sidst ammet for <b>${fmtSpan(ago)}</b> siden${side}`) + backupLine();
+    return (ago < 60000 ? `Sidste amning startede <b>lige nu</b>${side}` : `Sidste amning startede for <b>${fmtSpan(ago)}</b> siden${side}`) + backupLine();
   }
   // Historikken findes kun på telefonen: en stille påmindelse, der med ét tryk gemmer en backup
   function backupLine() {
@@ -642,7 +643,7 @@
     const avgDur = durs.length ? durs.reduce((x, y) => x + y, 0) / durs.length / 60 : 0;
     const gaps = [];
     for (let i = 1; i < inRange.length; i++) {
-      const g = inRange[i].t - inRange[i - 1].t - (inRange[i - 1].d || 0) * 1000;
+      const g = inRange[i].t - inRange[i - 1].t;     // fra start til start
       if (g > 0 && g < 12 * 3600e3) gaps.push(g);
     }
     const avgGap = gaps.length ? gaps.reduce((x, y) => x + y, 0) / gaps.length : 0;
